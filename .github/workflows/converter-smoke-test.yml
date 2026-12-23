@@ -21,13 +21,36 @@ permissions:
   statuses: write
 
 jobs:
+  verify-512mb-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build free image and run with Render-equivalent memory
+        run: |
+          docker build -t hn-tools-memory-test backend-bg-remove
+          docker run -d --name hn-tools-memory-test --memory=512m --memory-swap=512m --cpus=0.15 -p 127.0.0.1:18765:8000 hn-tools-memory-test
+      - name: Test isolated HTTP endpoints
+        run: |
+          pip install pillow==11.1.0 httpx==0.28.1
+          python backend-bg-remove/tests/smoke_memory.py
+          test "$(docker inspect -f '{{.State.OOMKilled}} {{.State.Running}}' hn-tools-memory-test)" = "false true"
+      - name: Report test container logs
+        if: always()
+        run: docker logs hn-tools-memory-test || true
+
   verify-spreadsheet-pdf:
+    # Never hit production just because a pull request was opened.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CONVERTER_BASE_URL: https://privacy-hnchpower-cn.onrender.com
-      EXPECTED_ENGINE: libreoffice-low-memory-v2
+      EXPECTED_ENGINE: libreoffice-low-memory-v3
     steps:
       - name: Wait for deployed API and convert a sample CSV
         shell: bash

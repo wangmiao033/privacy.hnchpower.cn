@@ -10,7 +10,6 @@ import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
-from rembg import new_session, remove
 
 
 MAX_FILE_SIZE = 12 * 1024 * 1024
@@ -18,7 +17,7 @@ MAX_STAMP_ANALYSIS_SIDE = 1800
 ALLOWED_CONTENT_TYPES = {"image/png", "image/jpeg", "image/webp"}
 MODE_CONFIG = {
     "standard": {
-        "model": "u2net",
+        "model": "u2netp",
         "alpha_matting": False,
         "post_process_mask": True,
     },
@@ -57,8 +56,7 @@ def warmup(mode: str = "standard"):
         raise HTTPException(status_code=400, detail="Unsupported warmup mode.")
     if mode == "stamp":
         return {"status": "ready", "mode": mode, "engine": config["engine"]}
-    get_session(config["model"])
-    return {"status": "ready", "mode": mode, "model": config["model"]}
+    return {"status": "deferred", "mode": mode, "model": config["model"]}
 
 
 @app.post("/api/remove-background")
@@ -98,6 +96,7 @@ async def remove_background(
                 strength=stamp_strength,
             )
         else:
+            from rembg import remove
             session = get_session(config["model"])
             output = remove(
                 content,
@@ -327,5 +326,6 @@ def _convert_spreadsheet_to_pdf(content: bytes, suffix: str) -> bytes:
 
 def get_session(model_name: str):
     if model_name not in SESSION_CACHE:
+        from rembg import new_session
         SESSION_CACHE[model_name] = new_session(model_name)
     return SESSION_CACHE[model_name]

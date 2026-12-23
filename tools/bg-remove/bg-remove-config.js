@@ -4,6 +4,7 @@
  */
 (function (global) {
   global.BG_REMOVE_API_BASE_URL = "";
+  global.BG_REMOVE_HIGH_QUALITY_API_BASE_URL = "";
   if (typeof document !== "undefined" && !document.getElementById("bgremoveStampAddonScript")) {
     var script = document.createElement("script");
     script.id = "bgremoveStampAddonScript";
