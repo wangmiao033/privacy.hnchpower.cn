@@ -1,0 +1,2 @@
+-r requirements.txt
+rembg==2.0.61

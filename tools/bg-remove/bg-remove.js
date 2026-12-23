@@ -73,7 +73,6 @@ let selectionStart = null;
 let customTextRegion = null;
 
 apiBaseEl.textContent = API_BASE_URL || "未配置（请编辑 bg-remove-config.js）";
-warmupBackend();
 
 fileInput.addEventListener("change", () => {
   const file = fileInput.files && fileInput.files[0];
@@ -256,20 +255,6 @@ formatInputs.forEach((input) => {
   input.addEventListener("change", updateDownloadButtonText);
 });
 
-async function warmupBackend() {
-  if (!API_BASE_URL || API_BASE_URL.includes("localhost")) {
-    return;
-  }
-  try {
-    await fetch(`${trimTrailingSlash(API_BASE_URL)}/api/warmup?mode=${encodeURIComponent(getSelectedMode())}`, {
-      method: "GET",
-      cache: "no-store",
-    });
-  } catch {
-    // Warmup is best-effort. The real request still reports user-facing errors.
-  }
-}
-
 function handleFile(file) {
   if (!ACCEPTED_TYPES.has(file.type)) {
     setStatus("仅支持 PNG、JPG、JPEG、WEBP 图片。", true);
@@ -309,7 +294,20 @@ function handleFile(file) {
 }
 
 async function removeBackground(file) {
-  if (!API_BASE_URL) {
+  const mode = getSelectedMode();
+  const highQualityBase = typeof window.BG_REMOVE_HIGH_QUALITY_API_BASE_URL === "string"
+    ? window.BG_REMOVE_HIGH_QUALITY_API_BASE_URL.trim().replace(/\/+$/, "") : "";
+  const isHighQuality = mode === "fine" || mode === "anime";
+  const requestBase = isHighQuality ? highQualityBase : API_BASE_URL;
+  if (isHighQuality && (!requestBase || requestBase === API_BASE_URL)) {
+    setStatus("精细边缘、插画海报需独立高内存服务，当前免费版请选择标准模式。", true);
+    return;
+  }
+  if (originalPreview.naturalWidth > 2048 || originalPreview.naturalHeight > 2048) {
+    setStatus("图片最长边不能超过 2048 像素，请缩小后重试。格式转换与文字提取不受此限制。", true);
+    return;
+  }
+  if (!requestBase) {
     setStatus(
       "当前为公网访问但未配置抠图 API。请先部署 backend-bg-remove，再在 bg-remove-config.js 中设置 BG_REMOVE_API_BASE_URL（HTTPS 根地址）。",
       true
@@ -320,7 +318,7 @@ async function removeBackground(file) {
   downloadBtn.disabled = true;
   resetResult();
   setStatus(
-    "正在上传并处理图片…（远程服务冷启动或首次下载模型时可能需数分钟，请耐心等待）"
+    "正在上传并处理图片…（远程服务冷启动可能需一分钟以上，请耐心等待）"
   );
 
   const abortController = new AbortController();
@@ -336,9 +334,9 @@ async function removeBackground(file) {
   try {
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("mode", getSelectedMode());
+    formData.append("mode", mode);
 
-    const response = await fetch(`${trimTrailingSlash(API_BASE_URL)}/api/remove-background`, {
+    const response = await fetch(`${trimTrailingSlash(requestBase)}/api/remove-background`, {
       method: "POST",
       body: formData,
       signal: abortController.signal,

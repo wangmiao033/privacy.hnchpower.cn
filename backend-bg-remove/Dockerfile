@@ -34,10 +34,13 @@ RUN apt-get update \
   && fc-cache -f \
   && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+ARG BG_REMOVE_FULL=false
+COPY requirements.txt requirements-full.txt ./
+RUN if [ "$BG_REMOVE_FULL" = true ]; then pip install --no-cache-dir -r requirements-full.txt; else pip install --no-cache-dir -r requirements.txt; fi
 
 COPY . .
+# 构建时下载并校验轻量模型；运行时不再加载大模型预热。
+RUN python bg_worker.py --prepare-model
 
 # 不在镜像里写死 PORT，交给 Render / Railway 等注入；默认 8000 便于本地 docker run -p 8000:8000
 EXPOSE 8000
