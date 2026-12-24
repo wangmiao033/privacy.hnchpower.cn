@@ -262,6 +262,47 @@
     setHint(hintSource, "", false);
   });
 
+  if(document.getElementById("hn-export")){
+  var statusEl=document.getElementById("hn-status");
+  var db=window.AppSupabaseClient;
+  var revision=0;
+  async function refreshPermission(){
+    var current=++revision;
+    btnPublish.hidden=true;
+    btnPublish.style.display="none";
+    document.body.classList.remove("hn-internal");
+    statusEl.textContent="下载后自行托管，已有链接不受影响。公司账号请登录。";
+    try {
+      if(!db || !(await getCurrentAccessToken()))return;
+      var result=await db.rpc("hn_is_publisher");
+      if(current!==revision)return;
+      if(result.error)throw result.error;
+      if(result.data===true){
+        btnPublish.hidden=false;
+        btnPublish.style.display="";
+        document.body.classList.add("hn-internal");
+        statusEl.textContent="内部账号 · 可直接发布，不限次数。";
+      }else statusEl.textContent="外部账号 · 下载后上传至自己的站点，已有链接不变。";
+    }catch(e){if(current===revision)statusEl.textContent="未能核实发布权限，请刷新重试。仍可下载。"}
+  }
+  if(db && db.auth && db.auth.onAuthStateChange)db.auth.onAuthStateChange(function(){setTimeout(refreshPermission,0)});
+  refreshPermission();
+  document.getElementById("hn-export").addEventListener("click",function(){
+    if(!validate())return;
+    
+    var name=titleEl.value.trim();
+    var text=currentText;
+    if(!text.trim())return showToast("请先检查预览");
+    function plain(v){return v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+    var page='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+plain(name)+'</title><style>body{max-width:780px;margin:auto;padding:24px;line-height:1.85;font-family:system-ui;color:#183049;overflow-wrap:anywhere}article{white-space:pre-wrap}</style><article>'+plain(text)+'</article></html>';
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([page],{type:"text/html;charset=utf-8"}));
+    a.download=name.replace(/[^a-zA-Z0-9一-龥_-]/g,"_").slice(0,80)+".html";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},30000);
+    showToast("已导出文字版网页，请核对排版后上传到自己的站点");
+  });
+  }
   btnPublish.addEventListener("click", async function () {
     if (!validate()) return;
     btnPublish.disabled = true;
