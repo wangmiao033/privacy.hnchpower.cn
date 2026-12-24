@@ -21,13 +21,13 @@
   <link rel="icon" href="../../assets/icons/favicon-16x16.png" sizes="16x16" type="image/png" />
   <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png" sizes="180x180" />
   <link rel="stylesheet" href="privacy-policy.css" />
-</head>
+<style>.doc-result,.publish-result{display:none}body.hn-internal .doc-result,body.hn-internal .publish-result{display:block}#hn-status{line-height:1.65;color:#475569}#hn-export{margin:4px}</style></head>
 <body class="page-generator">
   <header class="site-header">
     <div class="site-header-inner">
       <div class="site-header-main">
         <h1 class="site-title">隐私政策生成与发布</h1>
-        <p class="site-subtitle">填写信息，实时预览，一键生成正式链接</p>
+        <p class="site-subtitle">填写信息，预览后下载网页。内部账号可直接发布。</p>
       </div>
       <div class="header-actions">
         <a class="btn btn-secondary btn-account-entry" href="../../index.html">工具首页</a>
@@ -74,8 +74,9 @@
             <p class="panel-subtitle">发布前请确认正文信息准确</p>
           </div>
           <div class="publish-cta">
-            <button type="button" id="btn-publish" class="btn btn-primary">一键发布</button>
-            <p class="publish-login-tip">需登录后发布短链</p>
+            <button type="button" id="hn-export" class="btn btn-primary">下载 HTML 网页</button>
+<button hidden style="display:none" type="button" id="btn-publish" class="btn btn-primary">一键发布</button>
+            <p class="publish-login-tip"><span id="hn-status" role="status">下载后自行托管，原链接不变。</span></p>
           </div>
         </div>
         <div id="preview-box" class="preview-box" tabindex="0"></div>
@@ -107,6 +108,6 @@
   <script src="../../template.js"></script>
   <script src="../../policy-publish-log.js"></script>
   <script src="../../page-visit-log.js"></script>
-  <script src="privacy-policy.js"></script>
+  <script src="privacy-policy.js?v=access1"></script>
 </body>
 </html>
