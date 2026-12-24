@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>文档隐私链接生成 - 上传文档生成正式链接</title>
+  <title>隐私文档导出与发布 - 上传文档生成正式链接</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="description" content="上传 Word 文档或粘贴隐私协议正文，生成可公开访问的正式隐私链接。" />
   <link rel="canonical" href="https://privacy.hnchpower.cn/tools/document-policy/" />
@@ -17,13 +17,13 @@
   <link rel="icon" href="../../assets/icons/favicon-16x16.png" sizes="16x16" type="image/png" />
   <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png" sizes="180x180" />
   <link rel="stylesheet" href="document-policy.css" />
-</head>
+<style>.doc-result,.publish-result{display:none}body.hn-internal .doc-result,body.hn-internal .publish-result{display:block}#hn-status{line-height:1.65;color:#475569}#hn-export{margin:4px}</style></head>
 <body class="doc-tool-page">
   <header class="doc-tool-header">
     <div class="doc-tool-header-inner">
       <div>
         <h1>文档隐私链接生成</h1>
-        <p>运营上传 Word 文档或粘贴正文，确认预览后一键生成正式链接。</p>
+        <p>上传 Word 或粘贴正文，预览后导出网页。内部账号可直接发布。</p>
       </div>
       <div class="doc-tool-actions">
         <a class="doc-btn doc-btn-secondary" href="../../index.html">工具首页</a>
@@ -56,9 +56,10 @@
       </div>
 
       <div class="doc-publish-box">
-        <button id="btn-publish-doc" class="doc-btn doc-btn-primary" type="button">生成正式链接</button>
-        <p>发布需要登录。生成后会保存正文并返回可访问链接。</p>
-        <p class="doc-publish-account-hint">登录后生成的链接可在 <a href="../../account.html">个人中心</a> 查看全部短链记录。</p>
+        <button id="hn-export" class="doc-btn doc-btn-primary" type="button">下载 HTML 网页</button>
+<button hidden style="display:none" id="btn-publish-doc" class="doc-btn doc-btn-primary" type="button">生成正式链接</button>
+        <p><span id="hn-status" role="status">下载后上传到自己的站点。已有链接不受影响。</span></p>
+        <p class="doc-publish-account-hint">历史链接可在 <a href="../../account.html">个人中心</a> 查看全部短链记录。</p>
       </div>
 
       <div class="doc-result" aria-label="生成结果">
@@ -80,7 +81,7 @@
         <button id="btn-clear-doc" class="doc-btn doc-btn-secondary" type="button">清空</button>
       </div>
       <article id="doc-preview" class="doc-preview" tabindex="0">
-        <p class="doc-empty">上传文档或粘贴正文后，这里会显示正式链接中的内容。</p>
+        <p class="doc-empty">上传文档或粘贴正文后，这里会显示网页内容。</p>
       </article>
     </section>
   </main>
@@ -94,6 +95,6 @@
   <script src="../../header-account-link.js"></script>
   <script src="../../policy-publish-log.js"></script>
   <script src="../../page-visit-log.js"></script>
-  <script src="document-policy.js"></script>
+  <script src="document-policy.js?v=access1"></script>
 </body>
 </html>
